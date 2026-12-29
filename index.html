@@ -29,8 +29,8 @@ header p{margin-top:10px;font-size:18px}
 </style>
 <header><div class="wrap">
 <a class="logo" href="#home">ريستارتك</a>
-<div id="top"><h1>ملف كل حلقة هنا</h1><p>اكتب رقم الحلقة، افتح ملفها، وانسخ اللي محتاجه.</p>
-<input id="q" type="search" aria-label="ابحث برقم الحلقة أو موضوعها" placeholder="رقم الحلقة أو موضوعها"></div>
+<div id="top"><h1>كل حاجة من الحلقات هنا</h1><p>اكتب رقم الحلقة أو اسم الموقع، وافتح اللي محتاجه.</p>
+<input id="q" type="search" aria-label="ابحث برقم الحلقة أو اسم الموقع" placeholder="رقم الحلقة أو اسم الموقع"></div>
 </div></header>
 
 <style>
@@ -41,6 +41,9 @@ main{padding-block:34px 60px}
 .f:hover{transform:translateY(-4px)}
 .f b{font-size:78px;line-height:1;font-weight:900}
 .f h2{font-size:22px;line-height:1.35;font-weight:900}.f p{font-size:16px;margin-top:4px}
+.gh{font-size:26px;font-weight:900;margin:0 0 12px}#fh{margin-top:40px}#sites{display:grid;gap:14px}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--mark);color:#0a1633;text-decoration:none;border-radius:18px;padding:18px 20px}
+.s h3{margin:0;font-size:23px;font-weight:900;line-height:1.35}.s p{font-size:16px;line-height:1.55}.s b{background:#0a1633;color:#fff;border-radius:12px;padding:10px 16px;font-weight:900;white-space:nowrap}
 #none{padding:24px;background:var(--soft);border-radius:14px}
 #ep h1{font-size:clamp(28px,6.5vw,42px);margin:14px 0 10px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
@@ -54,7 +57,7 @@ main{padding-block:34px 60px}
 footer{background:var(--deep);color:#fff;padding:26px 0}
 </style>
 <main class="wrap">
-<section id="home"><div id="list"></div><p id="none" hidden>مفيش ملف بالاسم ده لسه. جرّب رقم الحلقة، أو اكتبلنا في الكومنتات.</p></section>
+<section id="home"><h2 class="gh" id="sh">مواقع مجانية</h2><div id="sites"></div><h2 class="gh" id="fh">ملفات الحلقات</h2><div id="list"></div><p id="none" hidden>مفيش حاجة بالاسم ده لسه. جرّب رقم الحلقة أو اسم الموقع، أو اكتبلنا في الكومنتات.</p></section>
 <section id="ep" hidden></section>
 </main>
 <footer><div class="wrap">محتاج مساعدة في حاجة؟ اكتب سؤالك في كومنتات الحلقة.</div></footer>
@@ -62,6 +65,10 @@ footer{background:var(--deep);color:#fff;padding:26px 0}
 <script>
 {
 // لإضافة حلقة جديدة: انسخ أي حلقة من تحت، وغيّر الرقم والكلام.
+// لإضافة موقع جديد: انسخ سطر من تحت وغيّر الاسم والوصف والرابط.
+const SITES=[
+{t:'فلاين Flyne',s:'فيديوهات بالذكاء الاصطناعي مجانًا. المقطع 5 ثواني، من غير تسجيل ولا علامة مائية.',u:'https://flyne.ai/free-ai-video-generator/'}
+];
 const EPS=[
 {n:1,title:'ليه الـ AI بيرد عليك ردود غبية؟',sub:'رسالة تكتب لك البرومت + 3 برومتات جاهزة',
  steps:['قول له هو مين: مدرس، محاسب، كاتب.','قول له عايز إيه بالظبط، حاجة واحدة.','احكيله ظروفك: لمين، وليه، ومعاك إيه.','حدد شكل الرد: كام سطر، وبأي لهجة.'],
@@ -90,7 +97,10 @@ const list=()=>{
  const q=norm($('q').value).replace(/^(ال)?حلقه\s*/,'');
  const r=EPS.filter(e=>!q||(/^\d+$/.test(q)?e.n===+q:norm(e.title+' '+e.sub).includes(q)));
  $('list').innerHTML=r.map(e=>`<a class="f" href="#ep${e.n}"><b>${e.n}</b><div><h2>${E(e.title)}</h2><p>${E(e.sub)}</p></div></a>`).join('');
- $('none').hidden=r.length>0;
+ const m=SITES.filter(e=>!q||norm(e.t+' '+e.s).includes(q));
+ $('sites').innerHTML=m.map(e=>`<a class="s" href="${E(e.u)}" target="_blank" rel="noopener"><div><h3>${E(e.t)}</h3><p>${E(e.s)}</p></div><b>افتح الموقع</b></a>`).join('');
+ $('sh').hidden=!m.length;$('fh').hidden=!r.length;
+ $('none').hidden=r.length+m.length>0;
 };
 const show=()=>{
  const e=EPS.find(x=>'#ep'+x.n===location.hash);
